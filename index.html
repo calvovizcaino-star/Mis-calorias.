@@ -687,12 +687,25 @@ el('bodyRead').onclick=async()=>{
  const n=Number(matches[0].replace(',','.'));
  if(n>=ranges[i][0]&&n<=ranges[i][1]&&(!integer||Number.isInteger(n)))candidates.push({n,confidence:d.confidence});
  }
+ if([5,6,11].includes(i)){
+ // Preserve original color edges and include the entire digit height.
+ for(const mode of (i===6?['7','13']:['10','7','13'])){
+ const c=crop(xx,yy-.009,ww,hh+.018,5),ctx=c.getContext('2d'),im=ctx.getImageData(0,0,c.width,c.height),p=im.data;
+ let l=c.width,t=c.height,rr=0,bb=0;
+ for(let j=0;j<p.length;j+=4){const min=Math.min(p[j],p[j+1],p[j+2]),max=Math.max(p[j],p[j+1],p[j+2]);const ink=max-min>35&&min<205;const v=ink?0:255;p[j]=p[j+1]=p[j+2]=v;if(ink){const x=(j/4)%c.width,y=Math.floor(j/4/c.width);l=Math.min(l,x);rr=Math.max(rr,x);t=Math.min(t,y);bb=Math.max(bb,y)}}
+ ctx.putImageData(im,0,0);if(rr<=l||bb<=t)continue;
+ const tight=document.createElement('canvas');tight.width=rr-l+41;tight.height=bb-t+41;const tc=tight.getContext('2d');tc.fillStyle='#fff';tc.fillRect(0,0,tight.width,tight.height);tc.drawImage(c,l,t,rr-l+1,bb-t+1,20,20,rr-l+1,bb-t+1);
+ await worker.setParameters({tessedit_pageseg_mode:mode,tessedit_char_whitelist:i===6?'0123456789.,%':'0123456789'});
+ const d=(await worker.recognize(tight)).data,m=d.text.trim().match(/\d+(?:[.,]\d+)?/g)||[];if(m.length!==1)continue;const n=Number(m[0].replace(',','.'));if(n>=ranges[i][0]&&n<=ranges[i][1]&&(!integer||Number.isInteger(n)))candidates.push({n,confidence:d.confidence,focused:true});
+ }
+ }
+ if(i===6){const decimals=candidates.filter(c=>!Number.isInteger(c.n));if(decimals.length>=2&&decimals.some(c=>decimals.filter(d=>d.n===c.n).length>=2)){candidates.splice(0,candidates.length,...decimals)}}
  candidates.sort((a,b)=>{const count=n=>candidates.filter(c=>c.n===n).length;return count(b.n)-count(a.n)||b.confidence-a.confidence});
- if(candidates.length){const best=candidates[0],votes=candidates.filter(c=>c.n===best.n).length;if(votes>=2||(i!==5&&best.confidence>=60))el('body_'+fields[i][0]).value=best.n}
+ if(candidates.length){const best=candidates[0],votes=candidates.filter(c=>c.n===best.n).length;if([5,6,11].includes(i)){const focused=candidates.filter(c=>c.focused);const agree=focused.filter(c=>c.n===best.n).length;if(votes>=2&&agree>=1&&(i!==6||!Number.isInteger(best.n)))el('body_'+fields[i][0]).value=best.n;else el('body_'+fields[i][0]).placeholder='Revisar captura'}else if(votes>=2||best.confidence>=60)el('body_'+fields[i][0]).value=best.n}
  }
 
  }finally{await worker.terminate()}
- el('bodyStatus').textContent='Revisa los 12 valores y completa los campos vacíos. Lector v4: reconocimiento de unidades y contraste mejorado. Comprueba los resultados.';
+ el('bodyStatus').textContent='Revisa los 12 valores y completa los campos vacíos. Lector v6: lectura de precisión y comprobación de campos dudosos. Comprueba los resultados.';
  }catch(e){el('bodyStatus').textContent='No se pudo completar la lectura. Puedes introducir o corregir los datos manualmente.';console.error(e)}finally{btn.disabled=false}
 };
 el('bodySave').onclick=()=>{const dt=el('bodyWhen').value;if(!dt||!el('body_kg').value||Number(el('body_kg').value)<=0)return alert('Comprueba fecha y peso.');const [date,time]=dt.split('T'),w={date,time};for(const [k] of fields){const val=el('body_'+k).value;if(val!==''){const n=Number(val);if(!Number.isFinite(n)||n<0)return alert('Revisa los valores.');w[k]=n}}const dup=db.weights.find(x=>x!==editing&&x.date===date&&(x.time||'')===time);if(dup&&!confirm('Ya existe una medición a esa hora. ¿Sustituirla?'))return;if(dup)db.weights.splice(db.weights.indexOf(dup),1);if(editing)db.weights.splice(db.weights.indexOf(editing),1);db.weights.push(w);editing=null;save();weights();el('bodyReview').classList.add('hidden');el('bodyStatus').textContent='Medición guardada.';tab(0)};
