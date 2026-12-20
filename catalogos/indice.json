@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "tables": [
+    "ciqual-2025-1.json",
+    "ciqual-2025-2.json",
+    "ciqual-2025-3.json",
+    "ciqual-2025-4.json",
+    "ciqual-2025-5.json"
+  ]
+}
