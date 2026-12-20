@@ -1,10 +1,36 @@
 {
-  "version": 2,
+  "version": 3,
   "tables": [
     "ciqual-2025-1.json",
     "ciqual-2025-2.json",
     "ciqual-2025-3.json",
     "ciqual-2025-4.json",
-    "ciqual-2025-5.json"
+    "ciqual-2025-5.json",
+    "datahive-2025-01.json",
+    "datahive-2025-02.json",
+    "datahive-2025-03.json",
+    "datahive-2025-04.json",
+    "datahive-2025-05.json",
+    "datahive-2025-06.json",
+    "datahive-2025-07.json",
+    "datahive-2025-08.json",
+    "datahive-2025-09.json",
+    "datahive-2025-10.json",
+    "datahive-2025-11.json",
+    "datahive-2025-12.json",
+    "datahive-2025-13.json",
+    "datahive-2025-14.json",
+    "datahive-2025-15.json",
+    "datahive-2025-16.json",
+    "datahive-2025-17.json",
+    "datahive-2025-18.json",
+    "datahive-2025-19.json",
+    "datahive-2025-20.json",
+    "datahive-2025-21.json",
+    "datahive-2025-22.json",
+    "datahive-2025-23.json",
+    "datahive-2025-24.json",
+    "datahive-2025-25.json",
+    "datahive-2025-26.json"
   ]
 }
